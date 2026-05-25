@@ -1,7 +1,13 @@
 const express = require('express');
-const router = express.Router();
+
+const routes = express.Router();
+
 const usuarioController = require('../controllers/usuarioController');
 
-router.post('/score', usuarioController.salvarScore);
+routes.post('/', usuarioController.create);
 
-module.exports = router;
+routes.put('/score', usuarioController.updateScore);
+
+routes.get('/ranking', usuarioController.ranking);
+
+module.exports = routes;

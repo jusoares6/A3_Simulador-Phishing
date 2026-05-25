@@ -20,7 +20,6 @@ app.use((req, res, next) => {
 app.use('/api/cenarios', rotasCenario);
 app.use('/api/usuarios', rotasUsuario);
 
-// Rota base para teste
 app.get('/', (req, res) => {
   res.send('API do Simulador de Phishing Rodando!');
 });
