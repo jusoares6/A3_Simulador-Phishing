@@ -21,7 +21,16 @@ function Quiz() {
             const response =
                 await api.get('/cenarios/quiz');
 
-            setQuestions(response.data);
+            const perguntasEmbaralhadas = response.data.map((cenario) => ({
+                ...cenario,
+                pergunta: {
+                    ...cenario.pergunta,
+                    alternativas: [...cenario.pergunta.alternativas]
+                        .sort(() => Math.random() - 0.5)
+                }
+            }));
+
+            setQuestions(perguntasEmbaralhadas);
 
         } catch (error) {
 
@@ -74,12 +83,16 @@ function Quiz() {
                     totalPerguntas: questions.length
                 });
 
-                navigate('/menu', {
-                    state: {
+                localStorage.setItem(
+                    'ultimoResultado',
+                    JSON.stringify({
                         score: newScore,
                         total: questions.length
-                    }
-                });
+                    })
+                );
+
+                navigate('/ranking');
+
 
             } catch (error) {
 

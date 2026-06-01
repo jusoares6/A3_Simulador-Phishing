@@ -49,7 +49,7 @@ function Ranking() {
                 <div style={styles.header}>
 
                     <span style={styles.badge}>
-                        Projeto A3 Sistemas Distribuidos
+                        ScamShield
                     </span>
 
                     <h1 style={styles.title}>

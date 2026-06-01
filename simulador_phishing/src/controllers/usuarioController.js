@@ -2,10 +2,16 @@ const Usuario = require('../models/usuario');
 const Tentativa = require('../models/tentativa');
 
 async function criarUsuario(req, res) {
-
     try {
-
         const { nome, email } = req.body;
+
+        const usuarioExistente = await Usuario.findOne({ email });
+
+        if (usuarioExistente) {
+            return res.status(409).json({
+                erro: 'E-mail já cadastrado'
+            });
+        }
 
         const usuario = await Usuario.create({
             nome,
@@ -13,40 +19,29 @@ async function criarUsuario(req, res) {
         });
 
         res.status(201).json(usuario);
-
     } catch (error) {
-
+        console.error(error);
         res.status(500).json({
             erro: 'Erro ao criar usuário'
         });
-
     }
-
 }
 
 async function listarRanking(req, res) {
-
     try {
-
         const ranking = await Usuario.find()
             .sort({ score: -1 });
 
         res.json(ranking);
-
     } catch (error) {
-
         res.status(500).json({
             erro: 'Erro ao buscar ranking'
         });
-
     }
-
 }
 
 async function atualizarScore(req, res) {
-
     try {
-
         const {
             id,
             score,
@@ -55,65 +50,44 @@ async function atualizarScore(req, res) {
 
         const usuario = await Usuario.findByIdAndUpdate(
             id,
-            { score },
+            { $max: { score: score } },
             { new: true }
         );
 
         if (!usuario) {
-
             return res.status(404).json({
                 erro: 'Usuário não encontrado'
             });
-
         }
 
+        // Lógica para definir o nível de maturidade com base na pontuação atual
         let nivel = '';
 
         if (score <= 3) {
-
             nivel = 'Alto Risco';
-
         } else if (score <= 7) {
-
             nivel = 'Atenção';
-
         } else {
-
             nivel = 'Consciente';
-
         }
 
         await Tentativa.create({
-
             usuarioId: usuario._id,
-
             nome: usuario.nome,
-
             email: usuario.email,
-
             pontuacao: score,
-
             totalPerguntas,
-
-            percentual:
-                (score / totalPerguntas) * 100,
-
+            percentual: (score / totalPerguntas) * 100,
             nivel
-
         });
 
         res.json(usuario);
-
     } catch (error) {
-
         console.error(error);
-
         res.status(500).json({
             erro: 'Erro ao atualizar score'
         });
-
     }
-
 }
 
 module.exports = {

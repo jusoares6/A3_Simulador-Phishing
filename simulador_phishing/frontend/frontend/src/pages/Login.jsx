@@ -27,11 +27,20 @@ function Login() {
             );
 
             navigate('/quiz');
-
-        } catch (error) {
-
-            alert('Erro ao iniciar simulação');
         }
+        
+        catch (error) {
+
+            if (error.response?.status === 409) {
+
+                alert('Este e-mail já está cadastrado.');
+
+            } else {
+
+                alert('Erro ao iniciar simulação.');
+            }
+
+}
     }
 
     return (
@@ -43,7 +52,7 @@ function Login() {
             <div style={styles.card}>
 
                 <div style={styles.badge}>
-                    Projeto A3 Sistemas Distribuidos
+                    ScamShield
                 </div>
 
                 <h1 style={styles.title}>

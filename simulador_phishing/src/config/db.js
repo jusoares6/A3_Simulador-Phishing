@@ -23,6 +23,7 @@ const connectDB = async () => {
             err.message
         );
 
+        process.exit(1)
     }
 
 };
