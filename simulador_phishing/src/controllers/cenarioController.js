@@ -1,39 +1,34 @@
 const Cenario = require('../models/cenario');
 
-exports.listarCenarios = async (req, res) => {
-  try {
+async function buscarQuizAleatorio(req, res) {
 
-    const cenarios = await Cenario.find();
+    try {
 
-    res.status(200).json(cenarios);
+        const cenarios = await Cenario.aggregate([
+            { $sample: { size: 10 } }
+        ]);
 
-  } catch (err) {
+        const perguntas = cenarios.map((cenario) => {
 
-    res.status(500).json({
-      error: err.message
-    });
+            return {
+                titulo: cenario.titulo,
+                dificuldade: cenario.dificuldade,
+                pergunta: cenario.perguntas[0]
+            };
 
-  }
-};
+        });
 
-exports.buscarCenarioPorId = async (req, res) => {
-  try {
+        res.json(perguntas);
 
-    const cenario = await Cenario.findById(req.params.id);
+    } catch (error) {
 
-    if (!cenario) {
-      return res.status(404).json({
-        error: 'Cenário não encontrado'
-      });
+        res.status(500).json({
+            erro: 'Erro ao buscar quiz'
+        });
+
     }
+}
 
-    res.status(200).json(cenario);
-
-  } catch (err) {
-
-    res.status(500).json({
-      error: err.message
-    });
-
-  }
+module.exports = {
+    buscarQuizAleatorio
 };

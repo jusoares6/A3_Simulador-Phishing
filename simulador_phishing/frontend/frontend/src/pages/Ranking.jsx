@@ -29,34 +29,85 @@ function Ranking() {
 
     }, []);
 
+    function getMedal(index) {
+
+        if (index === 0) return '🥇';
+        if (index === 1) return '🥈';
+        if (index === 2) return '🥉';
+
+        return '🏅';
+    }
+
     return (
 
         <div style={styles.container}>
 
+            <div style={styles.glow} />
+
             <div style={styles.card}>
 
-                <h1>
-                    Ranking
-                </h1>
+                <div style={styles.header}>
 
-                {ranking.map((usuario, index) => (
+                    <span style={styles.badge}>
+                        Cyber Security Ranking
+                    </span>
 
-                    <div
-                        key={usuario._id}
-                        style={styles.player}
-                    >
+                    <h1 style={styles.title}>
+                        Ranking de Conscientização
+                    </h1>
 
-                        <span>
-                            {index + 1}º - {usuario.email}
-                        </span>
+                    <p style={styles.subtitle}>
+                        Usuários com melhor desempenho
+                        na simulação de phishing
+                    </p>
 
-                        <strong>
-                            {usuario.score} pts
-                        </strong>
+                </div>
 
-                    </div>
+                <div style={styles.list}>
 
-                ))}
+                    {ranking.map((usuario, index) => (
+
+                        <div
+                            key={usuario._id}
+                            style={{
+                                ...styles.player,
+                                ...(index === 0 && styles.firstPlace)
+                            }}
+                        >
+
+                            <div style={styles.left}>
+
+                                <div style={styles.position}>
+
+                                    {getMedal(index)}
+
+                                </div>
+
+                                <div>
+
+                                    <div style={styles.name}>
+                                        {usuario.nome}
+                                    </div>
+
+                                    <div style={styles.email}>
+                                        {usuario.email}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div style={styles.score}>
+
+                                {usuario.score} pts
+
+                            </div>
+
+                        </div>
+
+                    ))}
+
+                </div>
 
                 <button
                     style={styles.button}
@@ -74,39 +125,126 @@ function Ranking() {
 const styles = {
 
     container: {
-        height: '100vh',
+        minHeight: '100vh',
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#0f172a'
+        background:
+            'linear-gradient(135deg, #020617, #0f172a, #111827)',
+        position: 'relative',
+        overflow: 'hidden',
+        padding: '40px'
+    },
+
+    glow: {
+        position: 'absolute',
+        width: '800px',
+        height: '800px',
+        background: '#2563eb',
+        opacity: 0.15,
+        filter: 'blur(180px)',
+        borderRadius: '50%'
     },
 
     card: {
-        backgroundColor: 'white',
+        width: '700px',
         padding: '40px',
-        borderRadius: '12px',
-        width: '450px',
+        borderRadius: '28px',
+        background: 'rgba(15, 23, 42, 0.85)',
+        backdropFilter: 'blur(12px)',
+        border: '1px solid rgba(255,255,255,0.08)',
+        boxShadow: '0 20px 60px rgba(0,0,0,0.45)',
+        zIndex: 2
+    },
+
+    header: {
+        textAlign: 'center',
+        marginBottom: '35px'
+    },
+
+    badge: {
+        backgroundColor: 'rgba(37,99,235,0.15)',
+        color: '#60a5fa',
+        padding: '8px 16px',
+        borderRadius: '999px',
+        fontSize: '13px'
+    },
+
+    title: {
+        color: 'white',
+        marginTop: '20px',
+        marginBottom: '10px',
+        fontSize: '36px'
+    },
+
+    subtitle: {
+        color: '#94a3b8',
+        lineHeight: 1.5
+    },
+
+    list: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '10px'
+        gap: '16px'
     },
 
     player: {
         display: 'flex',
         justifyContent: 'space-between',
-        padding: '10px',
-        backgroundColor: '#f1f5f9',
-        borderRadius: '8px'
+        alignItems: 'center',
+        padding: '20px',
+        borderRadius: '18px',
+        background: 'rgba(255,255,255,0.04)',
+        border: '1px solid rgba(255,255,255,0.05)',
+        transition: '0.3s'
+    },
+
+    firstPlace: {
+        border: '1px solid rgba(250,204,21,0.4)',
+        boxShadow: '0 0 25px rgba(250,204,21,0.15)'
+    },
+
+    left: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '18px'
+    },
+
+    position: {
+        fontSize: '32px'
+    },
+
+    name: {
+        color: 'white',
+        fontSize: '18px',
+        fontWeight: 'bold'
+    },
+
+    email: {
+        color: '#94a3b8',
+        marginTop: '4px',
+        fontSize: '14px'
+    },
+
+    score: {
+        color: '#60a5fa',
+        fontWeight: 'bold',
+        fontSize: '18px'
     },
 
     button: {
-        marginTop: '20px',
-        padding: '12px',
+        width: '100%',
+        marginTop: '30px',
+        padding: '16px',
+        borderRadius: '16px',
         border: 'none',
-        borderRadius: '8px',
-        backgroundColor: '#2563eb',
+        background:
+            'linear-gradient(135deg, #2563eb, #3b82f6)',
         color: 'white',
-        cursor: 'pointer'
+        fontWeight: 'bold',
+        fontSize: '15px',
+        cursor: 'pointer',
+        boxShadow: '0 10px 30px rgba(37,99,235,0.35)'
     }
 };
 

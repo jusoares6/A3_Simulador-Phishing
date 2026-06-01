@@ -10,7 +10,7 @@ function Quiz() {
     const questions = [
 
         {
-            question: 'Um email pedindo sua senha é confiável?',
+            question: 'Um e-mail pedindo sua senha é confiável?',
             options: ['Sim', 'Não'],
             answer: 'Não'
         },
@@ -50,10 +50,12 @@ function Quiz() {
 
             try {
 
-                const email = localStorage.getItem('email');
+                const usuario = JSON.parse(
+                    localStorage.getItem('usuario')
+                );
 
                 await api.put('/usuarios/score', {
-                    email,
+                    id: usuario._id,
                     score: newScore
                 });
 
@@ -71,13 +73,41 @@ function Quiz() {
         }
     }
 
+    const progress =
+        ((currentQuestion + 1) / questions.length) * 100;
+
     return (
 
         <div style={styles.container}>
 
+            <div style={styles.glow} />
+
             <div style={styles.card}>
 
-                <h2>
+                <div style={styles.top}>
+
+                    <span style={styles.badge}>
+                        Questão {currentQuestion + 1}
+                    </span>
+
+                    <span style={styles.score}>
+                        Score: {score}
+                    </span>
+
+                </div>
+
+                <div style={styles.progressBar}>
+
+                    <div
+                        style={{
+                            ...styles.progress,
+                            width: `${progress}%`
+                        }}
+                    />
+
+                </div>
+
+                <h2 style={styles.question}>
                     {questions[currentQuestion].question}
                 </h2>
 
@@ -110,31 +140,90 @@ const styles = {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#0f172a'
+        background:
+            'linear-gradient(135deg, #020617, #0f172a, #111827)',
+        overflow: 'hidden',
+        position: 'relative'
+    },
+
+    glow: {
+        position: 'absolute',
+        width: '700px',
+        height: '700px',
+        background: '#2563eb',
+        opacity: 0.15,
+        filter: 'blur(180px)',
+        borderRadius: '50%'
     },
 
     card: {
-        backgroundColor: 'white',
+        width: '550px',
         padding: '40px',
-        borderRadius: '12px',
-        width: '500px',
-        textAlign: 'center'
+        borderRadius: '24px',
+        background: 'rgba(15, 23, 42, 0.85)',
+        backdropFilter: 'blur(10px)',
+        border: '1px solid rgba(255,255,255,0.08)',
+        boxShadow: '0 20px 60px rgba(0,0,0,0.45)',
+        zIndex: 2
+    },
+
+    top: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: '20px'
+    },
+
+    badge: {
+        backgroundColor: 'rgba(37,99,235,0.15)',
+        color: '#60a5fa',
+        padding: '8px 16px',
+        borderRadius: '999px',
+        fontSize: '13px'
+    },
+
+    score: {
+        color: '#94a3b8'
+    },
+
+    progressBar: {
+        width: '100%',
+        height: '10px',
+        backgroundColor: 'rgba(255,255,255,0.06)',
+        borderRadius: '999px',
+        overflow: 'hidden',
+        marginBottom: '35px'
+    },
+
+    progress: {
+        height: '100%',
+        background:
+            'linear-gradient(90deg, #2563eb, #60a5fa)',
+        transition: '0.4s'
+    },
+
+    question: {
+        color: 'white',
+        fontSize: '28px',
+        marginBottom: '30px',
+        lineHeight: 1.4
     },
 
     options: {
-        marginTop: '20px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '10px'
+        gap: '16px'
     },
 
     button: {
-        padding: '12px',
-        borderRadius: '8px',
-        border: 'none',
-        backgroundColor: '#2563eb',
+        padding: '18px',
+        borderRadius: '16px',
+        border: '1px solid rgba(255,255,255,0.06)',
+        background: 'rgba(255,255,255,0.04)',
         color: 'white',
-        cursor: 'pointer'
+        fontSize: '16px',
+        cursor: 'pointer',
+        transition: '0.3s'
     }
 };
 

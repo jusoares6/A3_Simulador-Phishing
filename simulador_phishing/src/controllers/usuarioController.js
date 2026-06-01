@@ -1,71 +1,69 @@
 const Usuario = require('../models/usuario');
 
-module.exports = {
+async function criarUsuario(req, res) {
+  try {
 
-    async create(req, res) {
+    const { nome, email } = req.body;
 
-        try {
+    const usuario = await Usuario.create({
+      nome,
+      email
+    });
 
-            const { email, password } = req.body;
+    res.status(201).json(usuario);
 
-            const usuarioExistente = await Usuario.findOne({ email });
+  } catch (error) {
 
-            if (usuarioExistente) {
+    res.status(500).json({
+      erro: 'Erro ao criar usuário'
+    });
 
-                return res.json(usuarioExistente);
-            }
+  }
+}
 
-            const usuario = await Usuario.create({
-                email,
-                password
-            });
+async function listarRanking(req, res) {
 
-            return res.json(usuario);
+  try {
 
-        } catch (error) {
+    const ranking = await Usuario.find()
+      .sort({ score: -1 });
 
-            return res.status(500).json({
-                error: 'Erro ao criar usuário'
-            });
-        }
-    },
+    res.json(ranking);
 
-    async updateScore(req, res) {
+  } catch (error) {
 
-        try {
+    res.status(500).json({
+      erro: 'Erro ao buscar ranking'
+    });
 
-            const { email, score } = req.body;
+  }
+}
 
-            const usuario = await Usuario.findOneAndUpdate(
-                { email },
-                { score },
-                { new: true }
-            );
+async function atualizarScore(req, res) {
 
-            return res.json(usuario);
+    try {
 
-        } catch (error) {
+        const { id, score } = req.body;
 
-            return res.status(500).json({
-                error: 'Erro ao atualizar score'
-            });
-        }
-    },
+        const usuario = await Usuario.findByIdAndUpdate(
+            id,
+            { score },
+            { new: true }
+        );
 
-    async ranking(req, res) {
+        res.json(usuario);
 
-        try {
+    } catch (error) {
 
-            const usuarios = await Usuario.find()
-                .sort({ score: -1 });
+        res.status(500).json({
+            erro: 'Erro ao atualizar score'
+        });
 
-            return res.json(usuarios);
-
-        } catch (error) {
-
-            return res.status(500).json({
-                error: 'Erro ao buscar ranking'
-            });
-        }
     }
+}
+
+module.exports = {
+    criarUsuario,
+    listarRanking,
+    atualizarScore
 };
