@@ -49,7 +49,7 @@ function Ranking() {
                 <div style={styles.header}>
 
                     <span style={styles.badge}>
-                        Cyber Security Ranking
+                        Projeto A3 Sistemas Distribuidos
                     </span>
 
                     <h1 style={styles.title}>
@@ -99,8 +99,17 @@ function Ranking() {
 
                             <div style={styles.score}>
 
-                                {usuario.score} pts
+                                <div>
 
+                                    <strong>
+                                        {usuario.score} pts
+                                    </strong>
+
+                                    <small>
+                                        {usuario.nivel}
+                                    </small>
+
+                                </div>
                             </div>
 
                         </div>

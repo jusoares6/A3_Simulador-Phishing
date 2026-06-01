@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import api from '../services/api';
@@ -7,35 +7,49 @@ function Quiz() {
 
     const navigate = useNavigate();
 
-    const questions = [
-
-        {
-            question: 'Um e-mail pedindo sua senha é confiável?',
-            options: ['Sim', 'Não'],
-            answer: 'Não'
-        },
-
-        {
-            question: 'Links desconhecidos podem ser perigosos?',
-            options: ['Sim', 'Não'],
-            answer: 'Sim'
-        },
-
-        {
-            question: 'Devo clicar em anexos de remetentes desconhecidos?',
-            options: ['Sim', 'Não'],
-            answer: 'Não'
-        }
-    ];
-
     const [currentQuestion, setCurrentQuestion] = useState(0);
     const [score, setScore] = useState(0);
+    const [questions, setQuestions] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+
+    async function carregarQuiz() {
+
+        try {
+
+            const response =
+                await api.get('/cenarios/quiz');
+
+            setQuestions(response.data);
+
+        } catch (error) {
+
+            alert('Erro ao carregar quiz');
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    }
+
+    carregarQuiz();
+
+    }, []);
 
     async function handleAnswer(option) {
 
         let newScore = score;
 
-        if (option === questions[currentQuestion].answer) {
+        const alternativaCorreta =
+            questions[currentQuestion]
+                .pergunta
+                .alternativas
+                .find((alt) => alt.correta);
+
+        if (option === alternativaCorreta.texto) {
+
             newScore += 1;
             setScore(newScore);
         }
@@ -56,7 +70,8 @@ function Quiz() {
 
                 await api.put('/usuarios/score', {
                     id: usuario._id,
-                    score: newScore
+                    score: newScore,
+                    totalPerguntas: questions.length
                 });
 
                 navigate('/menu', {
@@ -75,6 +90,21 @@ function Quiz() {
 
     const progress =
         ((currentQuestion + 1) / questions.length) * 100;
+
+        if (loading) {
+
+        return (
+
+            <div style={styles.container}>
+
+                <h1 style={{ color: 'white' }}>
+                Carregando simulação...
+                </h1>
+
+                </div>
+
+        );
+        }
 
     return (
 
@@ -108,20 +138,22 @@ function Quiz() {
                 </div>
 
                 <h2 style={styles.question}>
-                    {questions[currentQuestion].question}
+                    {questions[currentQuestion].pergunta.texto}
                 </h2>
 
-                <div style={styles.options}>
+               <div style={styles.options}>
+                    {questions[currentQuestion]
+                        .pergunta
+                        .alternativas
+                        .map((option) => (
 
-                    {questions[currentQuestion].options.map((option) => (
-
-                        <button
-                            key={option}
-                            style={styles.button}
-                            onClick={() => handleAnswer(option)}
-                        >
-                            {option}
-                        </button>
+                            <button
+                                key={option.texto}
+                                style={styles.button}
+                                onClick={() => handleAnswer(option.texto)}
+                            >
+                                {option.texto}
+                            </button>
 
                     ))}
 

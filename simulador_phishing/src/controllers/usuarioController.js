@@ -1,49 +1,57 @@
 const Usuario = require('../models/usuario');
+const Tentativa = require('../models/tentativa');
 
 async function criarUsuario(req, res) {
-  try {
 
-    const { nome, email } = req.body;
+    try {
 
-    const usuario = await Usuario.create({
-      nome,
-      email
-    });
+        const { nome, email } = req.body;
 
-    res.status(201).json(usuario);
+        const usuario = await Usuario.create({
+            nome,
+            email
+        });
 
-  } catch (error) {
+        res.status(201).json(usuario);
 
-    res.status(500).json({
-      erro: 'Erro ao criar usuário'
-    });
+    } catch (error) {
 
-  }
+        res.status(500).json({
+            erro: 'Erro ao criar usuário'
+        });
+
+    }
+
 }
 
 async function listarRanking(req, res) {
 
-  try {
+    try {
 
-    const ranking = await Usuario.find()
-      .sort({ score: -1 });
+        const ranking = await Usuario.find()
+            .sort({ score: -1 });
 
-    res.json(ranking);
+        res.json(ranking);
 
-  } catch (error) {
+    } catch (error) {
 
-    res.status(500).json({
-      erro: 'Erro ao buscar ranking'
-    });
+        res.status(500).json({
+            erro: 'Erro ao buscar ranking'
+        });
 
-  }
+    }
+
 }
 
 async function atualizarScore(req, res) {
 
     try {
 
-        const { id, score } = req.body;
+        const {
+            id,
+            score,
+            totalPerguntas = 10
+        } = req.body;
 
         const usuario = await Usuario.findByIdAndUpdate(
             id,
@@ -51,15 +59,61 @@ async function atualizarScore(req, res) {
             { new: true }
         );
 
+        if (!usuario) {
+
+            return res.status(404).json({
+                erro: 'Usuário não encontrado'
+            });
+
+        }
+
+        let nivel = '';
+
+        if (score <= 3) {
+
+            nivel = 'Alto Risco';
+
+        } else if (score <= 7) {
+
+            nivel = 'Atenção';
+
+        } else {
+
+            nivel = 'Consciente';
+
+        }
+
+        await Tentativa.create({
+
+            usuarioId: usuario._id,
+
+            nome: usuario.nome,
+
+            email: usuario.email,
+
+            pontuacao: score,
+
+            totalPerguntas,
+
+            percentual:
+                (score / totalPerguntas) * 100,
+
+            nivel
+
+        });
+
         res.json(usuario);
 
     } catch (error) {
+
+        console.error(error);
 
         res.status(500).json({
             erro: 'Erro ao atualizar score'
         });
 
     }
+
 }
 
 module.exports = {

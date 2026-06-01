@@ -1,9 +1,11 @@
 const express = require('express');
+
 const router = express.Router();
-const cenarioController = require('../controllers/cenarioController');
 
-router.get('/', cenarioController.listarCenarios);
+const {
+    buscarQuizAleatorio
+} = require('../controllers/cenarioController');
 
-router.get('/:id', cenarioController.buscarCenarioPorId);
+router.get('/quiz', buscarQuizAleatorio);
 
 module.exports = router;
