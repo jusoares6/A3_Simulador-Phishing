@@ -38,6 +38,15 @@ function Ranking() {
         return '🏅';
     }
 
+    function getNivelStyle(nivel) {
+
+        if (nivel === 'Alto Risco') return styles.highRisk;
+        if (nivel === 'Atenção') return styles.warning;
+        if (nivel === 'Consciente') return styles.safe;
+
+        return styles.neutralLevel;
+    }
+
     return (
 
         <div style={styles.container}>
@@ -78,15 +87,17 @@ function Ranking() {
                             <div style={styles.left}>
 
                                 <div style={styles.position}>
-
                                     {getMedal(index)}
-
                                 </div>
 
                                 <div>
 
                                     <div style={styles.name}>
                                         {usuario.nome}
+                                    </div>
+
+                                    <div style={styles.role}>
+                                        {usuario.cargo || 'Cargo não informado'}
                                     </div>
 
                                     <div style={styles.email}>
@@ -102,6 +113,15 @@ function Ranking() {
                                 <strong>
                                     {usuario.score} {usuario.score === 1 ? 'ponto' : 'pontos'}
                                 </strong>
+
+                                <small
+                                    style={{
+                                        ...styles.level,
+                                        ...getNivelStyle(usuario.nivel)
+                                    }}
+                                >
+                                    {usuario.nivel || 'Sem nível'}
+                                </small>
 
                                 <small style={styles.attempts}>
                                     {usuario.tentativas ?? 0} {(usuario.tentativas ?? 0) === 1 ? 'tentativa' : 'tentativas'}
@@ -129,7 +149,6 @@ function Ranking() {
 }
 
 const styles = {
-
     container: {
         minHeight: '100vh',
         display: 'flex',
@@ -153,7 +172,7 @@ const styles = {
     },
 
     card: {
-        width: '700px',
+        width: '760px',
         padding: '40px',
         borderRadius: '28px',
         background: 'rgba(15, 23, 42, 0.85)',
@@ -198,6 +217,7 @@ const styles = {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: '24px',
         padding: '20px',
         borderRadius: '18px',
         background: 'rgba(255,255,255,0.04)',
@@ -213,7 +233,8 @@ const styles = {
     left: {
         display: 'flex',
         alignItems: 'center',
-        gap: '18px'
+        gap: '18px',
+        minWidth: 0
     },
 
     position: {
@@ -224,6 +245,13 @@ const styles = {
         color: 'white',
         fontSize: '18px',
         fontWeight: 'bold'
+    },
+
+    role: {
+        color: '#cbd5e1',
+        marginTop: '4px',
+        fontSize: '14px',
+        fontWeight: '600'
     },
 
     email: {
@@ -240,7 +268,38 @@ const styles = {
         flexDirection: 'column',
         alignItems: 'flex-end',
         gap: '6px',
-        minWidth: '130px'
+        minWidth: '150px'
+    },
+
+    level: {
+        padding: '5px 10px',
+        borderRadius: '999px',
+        fontSize: '13px',
+        fontWeight: '700'
+    },
+
+    highRisk: {
+        backgroundColor: 'rgba(239,68,68,0.14)',
+        color: '#f87171',
+        border: '1px solid rgba(239,68,68,0.25)'
+    },
+
+    warning: {
+        backgroundColor: 'rgba(250,204,21,0.14)',
+        color: '#facc15',
+        border: '1px solid rgba(250,204,21,0.25)'
+    },
+
+    safe: {
+        backgroundColor: 'rgba(34,197,94,0.14)',
+        color: '#4ade80',
+        border: '1px solid rgba(34,197,94,0.25)'
+    },
+
+    neutralLevel: {
+        backgroundColor: 'rgba(148,163,184,0.14)',
+        color: '#cbd5e1',
+        border: '1px solid rgba(148,163,184,0.25)'
     },
 
     attempts: {

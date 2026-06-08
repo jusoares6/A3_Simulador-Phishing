@@ -1,12 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const { criarUsuario, listarRanking, atualizarScore } = require('../controllers/usuarioController');
+
+const {
+    criarUsuario,
+    listarRanking,
+    atualizarScore
+} = require('../controllers/usuarioController');
 
 const validarCadastro = (req, res, next) => {
-    const { nome, email } = req.body;
-    if (!nome || !email) {
-        return res.status(400).json({ erro: 'Nome e Email são obrigatórios.' });
+    const { nome, email, cargo } = req.body;
+
+    if (!nome || !email || !cargo) {
+        return res.status(400).json({
+            erro: 'Nome, Email e Cargo são obrigatórios.'
+        });
     }
+
     next();
 };
 

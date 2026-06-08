@@ -3,7 +3,7 @@ const Tentativa = require('../models/tentativa');
 
 async function criarUsuario(req, res) {
     try {
-        const { nome, email } = req.body;
+        const { nome, email, cargo } = req.body;
 
         const usuarioExistente = await Usuario.findOne({ email });
 
@@ -15,7 +15,8 @@ async function criarUsuario(req, res) {
 
         const usuario = await Usuario.create({
             nome,
-            email
+            email,
+            cargo
         });
 
         res.status(201).json(usuario);
@@ -82,17 +83,6 @@ async function atualizarScore(req, res) {
             });
         }
 
-        const deveAtualizarScore = score > usuario.score;
-        const deveAtualizarDesempate =
-            score === usuario.score &&
-            dificuldadeScore > (usuario.dificuldadeScore || 0);
-
-        if (deveAtualizarScore || deveAtualizarDesempate) {
-            usuario.score = score;
-            usuario.dificuldadeScore = dificuldadeScore;
-            await usuario.save();
-        }   
-
         let nivel = '';
 
         if (score <= 3) {
@@ -101,6 +91,18 @@ async function atualizarScore(req, res) {
             nivel = 'Atenção';
         } else {
             nivel = 'Consciente';
+        }
+
+        const deveAtualizarScore = score > usuario.score;
+        const deveAtualizarDesempate =
+            score === usuario.score &&
+            dificuldadeScore > (usuario.dificuldadeScore || 0);
+
+        if (deveAtualizarScore || deveAtualizarDesempate) {
+            usuario.score = score;
+            usuario.dificuldadeScore = dificuldadeScore;
+            usuario.nivel = nivel;
+            await usuario.save();
         }
 
         await Tentativa.create({

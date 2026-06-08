@@ -8,6 +8,7 @@ function Login() {
     const navigate = useNavigate();
 
     const [nome, setNome] = useState('');
+    const [cargo, setCargo] = useState('');
     const [email, setEmail] = useState('');
 
     async function iniciarSimulacao(e) {
@@ -18,6 +19,7 @@ function Login() {
 
             const response = await api.post('/usuarios', {
                 nome,
+                cargo,
                 email
             });
 
@@ -27,20 +29,14 @@ function Login() {
             );
 
             navigate('/quiz');
-        }
-        
-        catch (error) {
+        } catch (error) {
 
             if (error.response?.status === 409) {
-
                 alert('Este e-mail já está cadastrado.');
-
             } else {
-
                 alert('Erro ao iniciar simulação.');
             }
-
-}
+        }
     }
 
     return (
@@ -79,6 +75,15 @@ function Login() {
                     />
 
                     <input
+                        type="text"
+                        placeholder="Cargo"
+                        value={cargo}
+                        onChange={(e) => setCargo(e.target.value)}
+                        style={styles.input}
+                        required
+                    />
+
+                    <input
                         type="email"
                         placeholder="E-mail"
                         value={email}
@@ -103,7 +108,6 @@ function Login() {
 }
 
 const styles = {
-
     container: {
         height: '100vh',
         display: 'flex',

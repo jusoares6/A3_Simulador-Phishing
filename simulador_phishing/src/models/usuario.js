@@ -13,6 +13,11 @@ const UsuarioSchema = new mongoose.Schema(
         unique: true
     },
 
+    cargo: {
+        type: String,
+        required: true
+    },
+
     score: {
         type: Number,
         default: 0
@@ -21,7 +26,12 @@ const UsuarioSchema = new mongoose.Schema(
     dificuldadeScore: {
         type: Number,
         default: 0
-    }   
+    },
+    
+    nivel: {
+        type: String,
+        default: ''
+    }
 },
 {
     timestamps: true
