@@ -13,6 +13,8 @@ const TentativaSchema = new mongoose.Schema(
 
     pontuacao: Number,
 
+    dificuldadeScore: Number,
+
     totalPerguntas: Number,
 
     percentual: Number,

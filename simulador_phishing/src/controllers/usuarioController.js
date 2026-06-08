@@ -30,7 +30,10 @@ async function criarUsuario(req, res) {
 async function listarRanking(req, res) {
     try {
         const ranking = await Usuario.find()
-            .sort({ score: -1 })
+            .sort({
+                score: -1,
+                dificuldadeScore: -1
+            })
             .lean();
 
         const tentativas = await Tentativa.aggregate([
@@ -67,14 +70,11 @@ async function atualizarScore(req, res) {
         const {
             id,
             score,
+            dificuldadeScore = 0,
             totalPerguntas = 10
         } = req.body;
 
-        const usuario = await Usuario.findByIdAndUpdate(
-            id,
-            { $max: { score: score } },
-            { new: true }
-        );
+        const usuario = await Usuario.findById(id);
 
         if (!usuario) {
             return res.status(404).json({
@@ -82,7 +82,17 @@ async function atualizarScore(req, res) {
             });
         }
 
-        // Lógica para definir o nível de maturidade com base na pontuação atual
+        const deveAtualizarScore = score > usuario.score;
+        const deveAtualizarDesempate =
+            score === usuario.score &&
+            dificuldadeScore > (usuario.dificuldadeScore || 0);
+
+        if (deveAtualizarScore || deveAtualizarDesempate) {
+            usuario.score = score;
+            usuario.dificuldadeScore = dificuldadeScore;
+            await usuario.save();
+        }   
+
         let nivel = '';
 
         if (score <= 3) {
@@ -99,6 +109,7 @@ async function atualizarScore(req, res) {
             email: usuario.email,
             pontuacao: score,
             totalPerguntas,
+            dificuldadeScore,
             percentual: (score / totalPerguntas) * 100,
             nivel
         });

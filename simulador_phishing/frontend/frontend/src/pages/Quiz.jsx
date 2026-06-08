@@ -9,47 +9,84 @@ function Quiz() {
 
     const [currentQuestion, setCurrentQuestion] = useState(0);
     const [score, setScore] = useState(0);
+    const [dificuldadeScore, setDificuldadeScore] = useState(0);
     const [questions, setQuestions] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
 
-    async function carregarQuiz() {
+        async function carregarQuiz() {
 
-        try {
+            try {
 
-            const response =
-                await api.get('/cenarios/quiz');
+                const response =
+                    await api.get('/cenarios/quiz');
 
-            const perguntasEmbaralhadas = response.data.map((cenario) => ({
-                ...cenario,
-                pergunta: {
-                    ...cenario.pergunta,
-                    alternativas: [...cenario.pergunta.alternativas]
-                        .sort(() => Math.random() - 0.5)
-                }
-            }));
+                const perguntasEmbaralhadas = response.data.map((cenario) => ({
+                    ...cenario,
+                    pergunta: {
+                        ...cenario.pergunta,
+                        alternativas: [...cenario.pergunta.alternativas]
+                            .sort(() => Math.random() - 0.5)
+                    }
+                }));
 
-            setQuestions(perguntasEmbaralhadas);
+                setQuestions(perguntasEmbaralhadas);
 
-        } catch (error) {
+            } catch (error) {
 
-            alert('Erro ao carregar quiz');
+                alert('Erro ao carregar quiz');
 
-        } finally {
+            } finally {
 
-            setLoading(false);
-
+                setLoading(false);
+            }
         }
-    }
 
-    carregarQuiz();
+        carregarQuiz();
 
     }, []);
+
+    function getPesoDificuldade(dificuldade) {
+
+        const dificuldadeNormalizada = dificuldade
+            ?.normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+
+        if (dificuldadeNormalizada === 'facil') return 1;
+        if (dificuldadeNormalizada === 'medio') return 2;
+        if (dificuldadeNormalizada === 'dificil') return 3;
+
+        return 1;
+    }
+
+    function getDifficultyStyle(dificuldade) {
+
+        const dificuldadeNormalizada = dificuldade
+            ?.normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+
+        if (dificuldadeNormalizada === 'facil') {
+            return styles.easyBadge;
+        }
+
+        if (dificuldadeNormalizada === 'medio') {
+            return styles.mediumBadge;
+        }
+
+        if (dificuldadeNormalizada === 'dificil') {
+            return styles.hardBadge;
+        }
+
+        return styles.mediumBadge;
+    }
 
     async function handleAnswer(option) {
 
         let newScore = score;
+        let newDificuldadeScore = dificuldadeScore;
 
         const alternativaCorreta =
             questions[currentQuestion]
@@ -60,7 +97,12 @@ function Quiz() {
         if (option === alternativaCorreta.texto) {
 
             newScore += 1;
+            newDificuldadeScore += getPesoDificuldade(
+                questions[currentQuestion].dificuldade
+            );
+
             setScore(newScore);
+            setDificuldadeScore(newDificuldadeScore);
         }
 
         const nextQuestion = currentQuestion + 1;
@@ -80,6 +122,7 @@ function Quiz() {
                 await api.put('/usuarios/score', {
                     id: usuario._id,
                     score: newScore,
+                    dificuldadeScore: newDificuldadeScore,
                     totalPerguntas: questions.length
                 });
 
@@ -87,12 +130,12 @@ function Quiz() {
                     'ultimoResultado',
                     JSON.stringify({
                         score: newScore,
+                        dificuldadeScore: newDificuldadeScore,
                         total: questions.length
                     })
                 );
 
                 navigate('/ranking');
-
 
             } catch (error) {
 
@@ -104,20 +147,19 @@ function Quiz() {
     const progress =
         ((currentQuestion + 1) / questions.length) * 100;
 
-        if (loading) {
+    if (loading) {
 
         return (
 
             <div style={styles.container}>
 
                 <h1 style={{ color: 'white' }}>
-                Carregando simulação...
+                    Carregando simulação...
                 </h1>
 
-                </div>
-
+            </div>
         );
-        }
+    }
 
     return (
 
@@ -129,9 +171,22 @@ function Quiz() {
 
                 <div style={styles.top}>
 
-                    <span style={styles.badge}>
-                        Questão {currentQuestion + 1}
-                    </span>
+                    <div style={styles.badges}>
+
+                        <span style={styles.badge}>
+                            Questão {currentQuestion + 1}
+                        </span>
+
+                        <span
+                            style={{
+                                ...styles.difficultyBadge,
+                                ...getDifficultyStyle(questions[currentQuestion].dificuldade)
+                            }}
+                        >
+                            {questions[currentQuestion].dificuldade}
+                        </span>
+
+                    </div>
 
                     <span style={styles.score}>
                         Pontuação: {score}
@@ -154,7 +209,7 @@ function Quiz() {
                     {questions[currentQuestion].pergunta.texto}
                 </h2>
 
-               <div style={styles.options}>
+                <div style={styles.options}>
                     {questions[currentQuestion]
                         .pergunta
                         .alternativas
@@ -167,8 +222,7 @@ function Quiz() {
                             >
                                 {option.texto}
                             </button>
-
-                    ))}
+                        ))}
 
                 </div>
 
@@ -216,7 +270,14 @@ const styles = {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: '20px'
+        marginBottom: '20px',
+        gap: '16px'
+    },
+
+    badges: {
+        display: 'flex',
+        gap: '10px',
+        alignItems: 'center'
     },
 
     badge: {
@@ -227,8 +288,34 @@ const styles = {
         fontSize: '13px'
     },
 
+    difficultyBadge: {
+        padding: '8px 16px',
+        borderRadius: '999px',
+        fontSize: '13px',
+        fontWeight: '600'
+    },
+
+    easyBadge: {
+        backgroundColor: 'rgba(34,197,94,0.14)',
+        color: '#4ade80',
+        border: '1px solid rgba(34,197,94,0.25)'
+    },
+
+    mediumBadge: {
+        backgroundColor: 'rgba(250,204,21,0.14)',
+        color: '#facc15',
+        border: '1px solid rgba(250,204,21,0.25)'
+    },
+
+    hardBadge: {
+        backgroundColor: 'rgba(239,68,68,0.14)',
+        color: '#f87171',
+        border: '1px solid rgba(239,68,68,0.25)'
+    },
+
     score: {
-        color: '#94a3b8'
+        color: '#94a3b8',
+        whiteSpace: 'nowrap'
     },
 
     progressBar: {
