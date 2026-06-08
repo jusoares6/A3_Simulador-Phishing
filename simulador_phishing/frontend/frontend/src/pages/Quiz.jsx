@@ -134,7 +134,7 @@ function Quiz() {
                     </span>
 
                     <span style={styles.score}>
-                        Score: {score}
+                        Pontuação: {score}
                     </span>
 
                 </div>

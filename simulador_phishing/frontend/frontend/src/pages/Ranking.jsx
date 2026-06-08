@@ -99,17 +99,14 @@ function Ranking() {
 
                             <div style={styles.score}>
 
-                                <div>
+                                <strong>
+                                    {usuario.score} {usuario.score === 1 ? 'ponto' : 'pontos'}
+                                </strong>
 
-                                    <strong>
-                                        {usuario.score} pts
-                                    </strong>
+                                <small style={styles.attempts}>
+                                    {usuario.tentativas ?? 0} {(usuario.tentativas ?? 0) === 1 ? 'tentativa' : 'tentativas'}
+                                </small>
 
-                                    <small>
-                                        {usuario.nivel}
-                                    </small>
-
-                                </div>
                             </div>
 
                         </div>
@@ -238,7 +235,18 @@ const styles = {
     score: {
         color: '#60a5fa',
         fontWeight: 'bold',
-        fontSize: '18px'
+        fontSize: '18px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-end',
+        gap: '6px',
+        minWidth: '130px'
+    },
+
+    attempts: {
+        color: '#93c5fd',
+        fontSize: '14px',
+        fontWeight: '600'
     },
 
     button: {

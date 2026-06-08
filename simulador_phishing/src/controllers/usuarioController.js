@@ -30,9 +30,31 @@ async function criarUsuario(req, res) {
 async function listarRanking(req, res) {
     try {
         const ranking = await Usuario.find()
-            .sort({ score: -1 });
+            .sort({ score: -1 })
+            .lean();
 
-        res.json(ranking);
+        const tentativas = await Tentativa.aggregate([
+            {
+                $group: {
+                    _id: '$usuarioId',
+                    total: { $sum: 1 }
+                }
+            }
+        ]);
+
+        const tentativasPorUsuario = new Map(
+            tentativas.map((item) => [
+                String(item._id),
+                item.total
+            ])
+        );
+
+        const rankingComTentativas = ranking.map((usuario) => ({
+            ...usuario,
+            tentativas: tentativasPorUsuario.get(String(usuario._id)) || 0
+        }));
+
+        res.json(rankingComTentativas);
     } catch (error) {
         res.status(500).json({
             erro: 'Erro ao buscar ranking'

@@ -9,9 +9,9 @@ async function buscarQuizAleatorio(req, res) {
         const quiz = cenarios.map((cenario) => {
             return {
                 titulo: cenario.titulo,
-                categoria: cenario.categoria, 
+                categoria: cenario.categoria,
                 dificuldade: cenario.dificuldade,
-                perguntas: cenario.perguntas || []
+                pergunta: cenario.perguntas?.[0]
             };
         });
 
